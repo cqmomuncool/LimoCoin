@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Limocoin Market</title>
+<meta name="description" content="A stock-trading simulation game played with limocoins instead of real money, seeded with real prices and headlines from December 2026.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🪙%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#f1f4f9;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--up:#047857;--dn:#dc2626;--acc:#4f46e5;--accb:#eef2ff;--on:#fff;--h1:#1e1b4b;--h2:#4338ca;--hi:#fff;--sh:0 1px 2px rgba(15,23,42,.06),0 6px 18px rgba(15,23,42,.06);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0f1e;--card:#121a2f;--ink:#e6eaf5;--mut:#8f9bb5;--line:#212c47;--up:#34d399;--dn:#f87171;--acc:#a5b4fc;--accb:#1c2548;--on:#0a0f1e;--h1:#0f1535;--h2:#27308a;--sh:0 1px 2px rgba(0,0,0,.5),0 8px 22px rgba(0,0,0,.3);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a0f1e;--card:#121a2f;--ink:#e6eaf5;--mut:#8f9bb5;--line:#212c47;--up:#34d399;--dn:#f87171;--acc:#a5b4fc;--accb:#1c2548;--on:#0a0f1e;--h1:#0f1535;--h2:#27308a;--sh:0 1px 2px rgba(0,0,0,.5),0 8px 22px rgba(0,0,0,.3);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.hero{background:linear-gradient(135deg,var(--h1),var(--h2));color:var(--hi);padding:22px 0 84px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.brand{min-width:0}.brand h1{margin:0 0 6px;font-size:24px;letter-spacing:-.01em}.brand p{margin:0;max-width:460px;font-size:13px;opacity:.8}
+.clock{flex:none;text-align:right;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 14px}
+.time{font-size:32px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.time small{font-size:11px;font-weight:700;margin-left:6px;opacity:.7;letter-spacing:.08em}
+.date{font-size:12px;opacity:.85;margin:5px 0 8px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.14)}
+.pill i{width:8px;height:8px;border-radius:50%;background:#f87171}
+.pill i.on{background:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.28)}
+.main{position:relative;margin-top:-56px;padding-bottom:40px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.tile,.st,.panel,.ctl{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
+.tile{padding:14px 16px}
+.tile small{display:block;color:var(--mut);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em}
+.tile b{display:block;margin-top:2px;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;margin-bottom:10px}
+.ctl label{color:var(--mut);font-size:13px}.ctl .push{margin-left:auto}
+button,select,input{font:inherit;color:var(--ink)}
+button{background:var(--acc);color:var(--on);border:1px solid transparent;border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer;transition:filter .15s}
+button:hover{filter:brightness(1.08)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+button.alt:hover{background:var(--bg);filter:none}
+button[data-a="buy"]{background:var(--up);color:var(--on)}
+button[data-a="sell"]{background:var(--dn);color:var(--on)}
+select,input{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+#msg{min-height:22px;margin:0 0 12px;padding:0 4px;font-size:14px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
+@media(min-width:900px){.grid{grid-template-columns:1.45fr 1fr}}
+#stocks{display:grid;gap:10px}
+.st{padding:14px 16px;display:grid;grid-template-columns:1fr 120px;gap:10px 16px;align-items:center;border-left:4px solid var(--line)}
+.st.up{border-left-color:var(--up)}.st.dn{border-left-color:var(--dn)}
+.st b{font-size:16px;letter-spacing:.02em}
+.pr{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-top:2px;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.ch{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px}
+.ch.up{color:var(--up);background:color-mix(in srgb,var(--up) 14%,transparent)}
+.ch.dn{color:var(--dn);background:color-mix(in srgb,var(--dn) 14%,transparent)}
+.sp{width:100%;height:38px}.st.up .sp{color:var(--up)}.st.dn .sp{color:var(--dn)}
+.tr{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:10px;border-top:1px solid var(--line)}
+.tr input{width:80px;font-variant-numeric:tabular-nums}
+.mut{color:var(--mut)}.tr .mut{font-size:12px;margin-left:auto}
+.panel{padding:16px}
+.panel h2{font-size:12px;margin:0 0 6px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+#feed{list-style:none;margin:0;padding:0;max-height:560px;overflow-y:auto}
+#feed li{padding:11px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.45}
+#feed li:first-child{border-top:0}
+.tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.07em;padding:2px 7px;border-radius:6px;margin-right:6px;vertical-align:1px}
+.tag.R{background:var(--accb);color:var(--acc)}.tag.S{border:1px solid var(--line);color:var(--mut)}
+.note{font-size:12px;margin:12px 0 0}
+@media(max-width:560px){.hero{padding-bottom:72px}.top{gap:10px}.brand h1{font-size:19px}.time{font-size:24px}.tile{padding:12px}.tile b{font-size:19px}.stats{gap:8px}.st{grid-template-columns:1fr 90px}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap"><div class="top">
+<div class="brand"><h1><span aria-hidden="true">🪙</span> Limocoin Market</h1><p>Paper trading with play money. Real prices and headlines from Dec 7–8, 2026, then simulated.</p></div>
+<div class="clock" aria-label="In-game market clock"><div class="time"><span id="time"></span><small>ET</small></div><div class="date" id="date"></div><div class="pill"><i id="dot"></i><span id="mkt"></span>·<span id="tick"></span></div></div>
+</div></div></header>
+<div class="wrap main">
+<div class="stats">
+<div class="tile"><small>Cash (limocoins)</small><b id="cash"></b></div>
+<div class="tile"><small>Net worth</small><b id="nw"></b></div>
+<div class="tile"><small>Profit / loss</small><b id="pl"></b></div>
+</div>
+<div class="ctl">
+<button id="play">⏸ Pause</button>
+<button id="next" class="alt">Next tick</button>
+<label>Speed <select id="spd"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+<button id="reset" class="alt push">Reset game</button>
+</div>
+<p id="msg" aria-live="polite"></p>
+<div class="grid">
+<div id="stocks"></div>
+<div class="panel"><h2>Market news</h2><ul id="feed"></ul>
+<p class="note mut">Headlines are paraphrased from news coverage of Dec 7–8, 2026. Each one nudges the matching stocks over the next few ticks, on top of random market noise. SIM items are made-up what-ifs. Prices began at an approximate real snapshot. Play money only, not financial advice.</p></div>
+</div>
+</div>
+<script>
+const START=10000,KEY="limocoin-market-v1";
+const S=[
+{t:"NVDA",n:"Nvidia",p:130.8,b:1.4},
+{t:"TSLA",n:"Tesla",p:378,b:1.5},
+{t:"MU",n:"Micron",p:677.49,b:1.6},
+{t:"AAPL",n:"Apple",p:345.87,b:.9},
+{t:"MSFT",n:"Microsoft",p:450,b:1},
+{t:"CRWV",n:"CoreWeave",p:45.23,b:1.8},
+{t:"INTC",n:"Intel",p:55.49,b:1.3}];
+const N=[
+["R","NVDA",-4,"Nvidia delays its quarterly report, flagging weak financial controls tied to its CEO’s conduct"],
+["R","NVDA",-3,"Nvidia’s CEO faces national-security scrutiny over an alleged Chinese spy link and chips reaching China"],
+["R","TSLA",-5,"Tesla ends merger talks with SpaceX after the two sides can’t agree on terms"],
+["R","MU",-3,"Bernstein trims its Micron price target to $760, saying DRAM prices may be peaking"],
+["R","CRWV",6,"Jane Street agrees to buy $3 billion of CoreWeave stock at $60 a share, well above the market price"],
+["R","MSFT",-2.5,"Microsoft slips after a costly cloud outage and fresh questions about its OpenAI stake"],
+["R","MSFT",2,"Microsoft’s latest quarter: revenue up 19% and Azure cloud growth near 48%"],
+["R","AAPL",2,"Apple was November’s best Magnificent Seven performer while Nvidia took the biggest hit"],
+["R","NVDA,MU,CRWV,INTC",2,"AI and chip stocks claw back some of Monday’s losses as the semiconductor index ticks up"],
+["R","INTC",-2,"Intel slides with the rest of the chip sector as AI-trade worries spread"],
+["R","*",-1.5,"Wall Street slides again as tech turmoil spreads and the S&P 500 drops about 1%"],
+["R","*",1,"Stock futures point to a bounce Tuesday morning after Monday’s losses"],
+["R","*",1.5,"The Fed meets Dec 8–9 and Wall Street overwhelmingly expects an interest-rate cut"],
+["R","*",-1,"Inflation is running above 3%, and economists expect November prices up 3.7%"],
+["R","*",-1.2,"The 10-year Treasury yield sits above 5%, keeping borrowing costs high"],
+["R","*",1,"Brent crude slips to about $90 a barrel as Iran-war oil supply fears ease a little"],
+["S","*",2.5,"The Fed cuts rates by a quarter point and stocks cheer"],
+["S","*",-2.5,"A hot inflation report stokes fears the Fed can’t keep cutting"],
+["S","NVDA",4,"Nvidia files its report and says the controls problems are fixed"],
+["S","TSLA",4,"Dip buyers pile into Tesla after its sharp drop"],
+["S","MU",3,"Memory prices hold firm and analysts raise Micron targets"],
+["S","CRWV",-4,"CoreWeave announces a surprise share sale to fund new data centers"]];
+const $=id=>document.getElementById(id),f=(n,d=2)=>n.toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d});
+const g=()=>(Math.random()+Math.random()+Math.random()-1.5)*2;
+let s=load()||fresh(),timer=null,spd=1,playing=true,rs=0;
+function fresh(){const px={},h={},p={},hold={},cost={};S.forEach(k=>{px[k.t]=k.p;h[k.t]=[k.p,k.p];p[k.t]=0;hold[k.t]=0;cost[k.t]=0});return{cash:START,tick:0,px,h,p,hold,cost,feed:[],deck:[],start:{...px}}}
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY));return v&&v.px?v:null}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+function say(m){$("msg").textContent=m}
+function spark(a){const lo=Math.min(...a),hi=Math.max(...a),r=hi-lo||1;return a.map((v,i)=>(i/Math.max(a.length-1,1)*100).toFixed(1)+","+(28-(v-lo)/r*24-2).toFixed(1)).join(" ")}
+function fire(){
+if(!s.deck.length)s.deck=N.map((_,i)=>i).sort(()=>Math.random()-.5);
+const [k,tg,d,h]=N[s.deck.pop()],sc=.8+Math.random()*.4,all=tg==="*";
+(all?S.map(x=>x.t):tg.split(",")).forEach(t=>{s.p[t]+=d*sc*(all?S.find(x=>x.t===t).b:1)});
+s.feed.unshift({k,h,d,tg});s.feed=s.feed.slice(0,40)}
+function step(){
+s.tick++;if(s.tick%3===1)fire();
+const m=g()*.004;
+S.forEach(k=>{const t=k.t,take=s.p[t]*.45;s.p[t]-=take;
+s.px[t]=Math.max(.5,s.px[t]*(1+take/100+k.b*m+g()*.005));
+s.h[t].push(s.px[t]);if(s.h[t].length>60)s.h[t].shift()});
+paint();save()}
+function clock(){
+const day=Math.floor(s.tick/40),k=s.tick%40,d=new Date(2026,11,8);
+for(let i=0;i<day;i++){do{d.setDate(d.getDate()+1)}while(d.getDay()%6===0)}
+const m=570+k*10,h=Math.floor(m/60),open=k<39;
+$("time").textContent=((h+11)%12+1)+":"+String(m%60).padStart(2,"0")+" "+(h<12?"AM":"PM");
+$("date").textContent=d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"});
+$("mkt").textContent=open?"Market open":"Market closed";$("dot").className=open?"on":"";
+$("tick").textContent="Day "+(day+1)}
+function build(){
+$("stocks").innerHTML=S.map(k=>`<div class="st" id="c-${k.t}"><div><b>${k.t}</b> <span class="mut">${k.n}</span><div class="pr"><span id="p-${k.t}"></span> <span id="d-${k.t}" class="ch"></span></div></div><svg viewBox="0 0 100 28" preserveAspectRatio="none" class="sp" aria-hidden="true"><polyline id="s-${k.t}" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg><div class="tr"><input type="number" min="1" step="1" value="1" id="q-${k.t}" aria-label="${k.t} quantity"><button data-a="buy" data-t="${k.t}">Buy</button><button data-a="sell" data-t="${k.t}" class="alt">Sell</button><button data-a="max" data-t="${k.t}" class="alt" title="Set quantity to the most you can afford">Max</button><span class="mut" id="h-${k.t}"></span></div></div>`).join("")}
+function paint(){
+let nw=s.cash;
+S.forEach(k=>{const t=k.t,px=s.px[t],ch=px/s.start[t]-1,q=s.hold[t];nw+=px*q;
+$("p-"+t).textContent="LC "+f(px);
+const d=$("d-"+t);d.textContent=(ch>=0?"▲ ":"▼ ")+f(Math.abs(ch)*100)+"%";d.className="ch "+(ch>=0?"up":"dn");
+$("s-"+t).setAttribute("points",spark(s.h[t]));$("c-"+t).className="st "+(ch>=0?"up":"dn");
+const pl=px*q-s.cost[t];
+$("h-"+t).textContent=q?"Own "+q+" · worth "+f(px*q)+" · P/L "+(pl>=0?"+":"−")+f(Math.abs(pl)):""});
+const pl=nw-START;
+$("cash").textContent=f(s.cash);$("nw").textContent=f(nw);
+const e=$("pl");e.textContent=(pl>=0?"+":"−")+f(Math.abs(pl))+" ("+f(pl/START*100,1)+"%)";e.style.color=pl>=0?"var(--up)":"var(--dn)";
+clock();
+$("feed").replaceChildren(...s.feed.map(x=>{const li=document.createElement("li"),a=document.createElement("span"),b=document.createElement("span"),c=document.createElement("span");
+a.className="tag "+x.k;a.textContent=x.k==="R"?"REAL":"SIM";b.textContent=x.h+" ";
+c.className="mut";c.textContent=(x.tg==="*"?"all stocks":x.tg.split(",").join(", "))+(x.d>0?" ▲":" ▼");
+li.append(a,b,c);return li}))}
+function trade(a,t){
+const inp=$("q-"+t),px=s.px[t],q=Math.floor(+inp.value)||0;
+if(a==="max"){inp.value=Math.max(1,Math.floor(s.cash/px));return}
+if(q<1)return say("Enter a quantity of 1 or more.");
+if(a==="buy"){const c=q*px;if(c>s.cash)return say("Not enough limocoins for "+q+" × "+t+".");
+s.cash-=c;s.hold[t]+=q;s.cost[t]+=c;say("Bought "+q+" "+t+" for "+f(c)+" limocoins.")}
+else{if(q>s.hold[t])return say("You only own "+s.hold[t]+" "+t+".");
+const avg=s.cost[t]/s.hold[t];s.cost[t]=s.hold[t]===q?0:s.cost[t]-avg*q;s.hold[t]-=q;s.cash+=q*px;say("Sold "+q+" "+t+" for "+f(q*px)+" limocoins.")}
+paint();save()}
+function run(){clearInterval(timer);timer=playing?setInterval(step,2600/spd):null}
+$("stocks").addEventListener("click",e=>{const b=e.target.closest("button");if(b)trade(b.dataset.a,b.dataset.t)});
+$("play").onclick=()=>{playing=!playing;$("play").textContent=playing?"⏸ Pause":"▶ Play";run()};
+$("spd").onchange=e=>{spd=+e.target.value;run()};
+$("next").onclick=()=>step();
+$("reset").onclick=()=>{
+if(!rs){$("reset").textContent="Click again to reset";rs=setTimeout(()=>{rs=0;$("reset").textContent="Reset game"},3000);return}
+clearTimeout(rs);rs=0;$("reset").textContent="Reset game";s=fresh();fire();build();paint();save();say("Fresh start with 10,000 limocoins.")};
+build();if(!s.feed.length)fire();paint();run();
+say(s.tick?"Welcome back. Your saved game was restored.":"Pick a stock, set a quantity, and hit Buy. Good luck!");
+</script>
+</body>
+</html>
